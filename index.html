@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DA Studio | Birleşik Kontrol Merkezi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-style: radial-gradient(circle at 15% 15%, #1e293b 0%, #0b1220 55%, #020617 100%);
+      --accent: #38bdf8;
+      --accent-soft: #2563eb;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #f1f5f9;
+      background: var(--bg-style);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      transition: background 0.3s ease, color 0.2s ease;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .accent-bg { background: linear-gradient(135deg, var(--accent), var(--accent-soft)) !important; }
+    .accent-text { color: var(--accent) !important; }
+    body.light-theme { color: #0f172a; }
+    body.light-theme .glass {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+    }
+    body.light-theme .muted { color: #475569 !important; }
+    body.light-theme input,
+    body.light-theme select,
+    body.light-theme textarea {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- ==================== GİRİŞ / KURULUM EKRANI ==================== -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass w-full max-w-md rounded-2xl p-7 shadow-2xl">
+      <div class="flex items-center gap-3 mb-6">
+        <div id="loginLogoMark" class="w-11 h-11 rounded-xl accent-bg flex items-center justify-center font-extrabold text-slate-950 text-lg overflow-hidden shrink-0">
+          DA
+        </div>
+        <div>
+          <h1 id="loginBrandName" class="text-lg font-extrabold tracking-wide">DA Studio</h1>
+          <p id="loginBrandSub" class="text-xs text-slate-400 muted">Birleşik Ekip & Proje Kontrol Merkezi</p>
+        </div>
+      </div>
+
+      <h2 id="authTitle" class="text-xl font-bold mb-1">Giriş Yap</h2>
+      <p id="authSubtitle" class="text-xs text-slate-400 muted mb-5">Devam etmek için hesabınızla oturum açın.</p>
+
+      <!-- İlk Yönetici Kurulumu -->
+      <div id="setupBox" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-medium mb-1">Ad Soyad</label>
+          <input id="setupName" type="text" placeholder="Örn. Deniz Yılmaz" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Yönetici Kullanıcı Adı</label>
+          <input id="setupUser" type="text" placeholder="Örn. yonetici" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Şifre</label>
+          <input id="setupPass" type="password" placeholder="En az 6 karakter" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-400" />
+        </div>
+        <button type="button" onclick="handleSetup()" class="w-full accent-bg text-slate-950 font-bold py-2.5 rounded-xl transition cursor-pointer mt-1">
+          Yönetici Hesabını Oluştur
+        </button>
+      </div>
+
+      <!-- Normal Giriş -->
+      <div id="loginBox" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium mb-1">Kullanıcı Adı</label>
+          <input id="loginUser" type="text" placeholder="Kullanıcı adınız" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Şifre</label>
+          <input id="loginPass" type="password" placeholder="Şifreniz" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-400" />
+        </div>
+        <button type="button" onclick="handleLogin()" class="w-full accent-bg text-slate-950 font-bold py-2.5 rounded-xl transition cursor-pointer mt-1">
+          Giriş Yap →
+        </button>
+      </div>
+
+      <p id="authMsg" class="text-xs text-rose-400 min-h-[18px] mt-3"></p>
+      <div class="text-[11px] text-slate-400 muted border-t border-slate-700/60 pt-3 mt-4">
+        Tüm veriler yalnızca bu tarayıcıda saklanır. İstediğiniz zaman JSON yedek alabilir veya geri yükleyebilirsiniz.
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ANA UYGULAMA ==================== -->
+  <div id="mainApp" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Sol Menü -->
+    <aside class="glass lg:w-64 w-full shrink-0 p-4 flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen">
+      <div>
+        <div class="flex items-center justify-between lg:justify-start gap-3 pb-4 border-b border-slate-700/50">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="sideLogoMark" class="w-9 h-9 rounded-xl accent-bg flex items-center justify-center font-extrabold text-slate-950 text-sm overflow-hidden shrink-0">
+              DA
+            </div>
+            <div class="min-w-0">
+              <div id="sideBrandName" class="font-bold text-sm truncate">DA Studio</div>
+              <div id="sideBrandSub" class="text-[10px] text-slate-400 muted truncate">Birleşik Kontrol Paneli</div>
+            </div>
+          </div>
+          <button type="button" onclick="handleLogout()" class="lg:hidden text-xs bg-rose-500/20 text-rose-300 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">
+            Çıkış
+          </button>
+        </div>
+
+        <nav class="flex lg:flex-col gap-1 mt-4 overflow-x-auto pb-1">
+          <button type="button" data-tab="overview" onclick="switchTab('overview')" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-700/40 cursor-pointer text-left">
+            ▦ Genel Bakış
+          </button>
+          <button type="button" data-tab="projects" onclick="switchTab('projects')" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-700/40 cursor-pointer text-left">
+            ◇ Projeler & Dosyalar
+          </button>
+          <button type="button" data-tab="works" onclick="switchTab('works')" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-700/40 cursor-pointer text-left">
+            ✓ Çalışmalar
+          </button>
+          <button type="button" data-tab="calendar" onclick="switchTab('calendar')" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-700/40 cursor-pointer text-left">
+            ◷ Takvim
+          </button>
+          <button type="button" data-tab="clients" onclick="switchTab('clients')" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-700/40 cursor-pointer text-left">
+            ◎ Müşteriler
+          </button>
+          <div class="hidden lg:block pt-2 mt-2 border-t border-slate-700/40 text-[10px] uppercase tracking-wider text-slate-400 muted px-3 pb-1">Yönetim & Görünüm</div>
+          <button type="button" id="btnAdminMembersTab" data-tab="members" onclick="switchTab('members')" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-700/40 cursor-pointer text-left">
+            ♙ Ekip & Kıdem
+          </button>
+          <button type="button" id="btnAdminAppearanceTab" data-tab="appearance" onclick="switchTab('appearance')" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-700/40 cursor-pointer text-left">
+            ✦ Arka Plan & Logo
+          </button>
+          <button type="button" id="btnAdminLogsTab" data-tab="logs" onclick="switchTab('logs')" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-700/40 cursor-pointer text-left">
+            ≡ İşlem Geçmişi
+          </button>
+          <button type="button" data-tab="trash" onclick="switchTab('trash')" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-700/40 cursor-pointer text-left">
+            ⌫ Çöp Kutusu
+          </button>
+        </nav>
+      </div>
+
+      <div class="hidden lg:block pt-4 border-t border-slate-700/50 space-y-2.5">
+        <div class="flex items-center gap-2.5">
+          <div id="userAvatar" class="w-9 h-9 rounded-full bg-sky-500/25 accent-text font-bold flex items-center justify-center text-sm shrink-0">A</div>
+          <div class="min-w-0">
+            <div id="userNameDisplay" class="text-xs font-bold truncate">Kullanıcı</div>
+            <div id="userRankBadge" class="text-[10px] font-semibold accent-text">Yönetici</div>
+          </div>
+        </div>
+        <button type="button" onclick="handleLogout()" class="w-full text-xs bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-semibold py-2 rounded-xl transition cursor-pointer">
+          Oturumu Kapat
+        </button>
+      </div>
+    </aside>
+
+    <!-- Ana İçerik -->
+    <main class="flex-1 p-4 sm:p-6 max-w-[1400px] w-full mx-auto space-y-5">
+      <!-- Üst Çubuk -->
+      <header class="glass rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h1 id="pageHeaderTitle" class="text-xl sm:text-2xl font-extrabold">Genel Bakış</h1>
+          <p id="pageHeaderSub" class="text-xs text-slate-400 muted mt-0.5">Çalışma alanınızın güncel özeti.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnQuickProject" onclick="openProjectModal()" class="accent-bg text-slate-950 font-bold text-xs px-3.5 py-2.5 rounded-xl cursor-pointer">
+            + Proje
+          </button>
+          <button type="button" onclick="openWorkModal()" class="glass hover:bg-slate-700/40 text-xs font-semibold px-3 py-2.5 rounded-xl cursor-pointer">+ Çalışma</button>
+          <button type="button" onclick="openEventModal()" class="glass hover:bg-slate-700/40 text-xs font-semibold px-3 py-2.5 rounded-xl cursor-pointer">+ Etkinlik</button>
+          <button type="button" onclick="openClientModal()" class="glass hover:bg-slate-700/40 text-xs font-semibold px-3 py-2.5 rounded-xl cursor-pointer">+ Müşteri</button>
+          <button type="button" onclick="exportBackup()" class="glass hover:bg-slate-700/40 text-xs font-semibold px-3 py-2.5 rounded-xl cursor-pointer">↓ Yedek</button>
+          <button type="button" onclick="document.getElementById('importFile').click()" class="glass hover:bg-slate-700/40 text-xs font-semibold px-3 py-2.5 rounded-xl cursor-pointer">↑ Yükle</button>
+          <input id="importFile" type="file" accept=".json,application/json" onchange="importBackup(event)" class="hidden" />
+        </div>
+      </header>
+
+      <div id="toast" class="hidden glass rounded-xl px-4 py-3 text-xs font-semibold border-sky-400/50 accent-text"></div>
+
+      <!-- 1. GENEL BAKIŞ -->
+      <section id="tab-overview" class="space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass rounded-2xl p-5">
+            <div class="text-xs text-slate-400 muted">Görünen Proje</div>
+            <div id="statProjects" class="text-3xl font-extrabold mt-2">0</div>
+          </div>
+          <div class="glass rounded-2xl p-5">
+            <div class="text-xs text-slate-400 muted">Toplam Dosya</div>
+            <div id="statFiles" class="text-3xl font-extrabold mt-2">0</div>
+          </div>
+          <div class="glass rounded-2xl p-5">
+            <div class="text-xs text-slate-400 muted">Çalışma / Görev</div>
+            <div id="statWorks" class="text-3xl font-extrabold mt-2">0</div>
+          </div>
+          <div class="glass rounded-2xl p-5">
+            <div class="text-xs text-slate-400 muted">Ekip Üyesi</div>
+            <div id="statUsers" class="text-3xl font-extrabold mt-2">1</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="glass rounded-2xl p-5">
+            <h2 class="text-sm font-bold mb-3">Son Projeler</h2>
+            <div id="overviewProjects" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="glass rounded-2xl p-5">
+            <h2 class="text-sm font-bold mb-3">Yaklaşan Takvim Kayıtları</h2>
+            <div id="overviewEvents" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PROJELER & DOSYALAR -->
+      <section id="tab-projects" class="hidden space-y-4">
+        <div id="projectsListView" class="space-y-4">
+          <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <input id="projectSearch" type="text" oninput="renderProjects()" placeholder="Proje adı, müşteri veya açıklama ara..." class="flex-1 rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2 text-xs focus:outline-none focus:border-sky-400" />
+            <select id="projectFilter" onchange="renderProjects()" class="rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs focus:outline-none focus:border-sky-400">
+              <option value="all">Tüm Durumlar</option>
+              <option value="Planlandı">Planlandı</option>
+              <option value="Devam Ediyor">Devam Ediyor</option>
+              <option value="Revizyonda">Revizyonda</option>
+              <option value="Tamamlandı">Tamamlandı</option>
+            </select>
+          </div>
+          <div id="permissionNotice" class="hidden glass rounded-xl p-3.5 border-amber-400/40 text-amber-300 text-xs">
+            ℹ️ Hesabınız <strong>Kıdemsiz</strong> yetkisindedir. Yeni proje ekleyemez veya silemezsiniz; yalnızca size açık projeleri görüntüleyip not/dosya inceleyebilirsiniz.
+          </div>
+          <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Proje Detay Görünümü -->
+        <div id="projectDetailView" class="hidden space-y-4">
+          <div class="glass rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="backToProjects()" class="glass px-3 py-2 rounded-xl text-xs font-bold cursor-pointer">← Geri</button>
+                <div class="min-w-0">
+                  <h2 id="detTitle" class="text-lg font-extrabold truncate"></h2>
+                  <p id="detMeta" class="text-[11px] text-slate-400 muted mt-0.5"></p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btnAddFile" onclick="openFileModal()" class="accent-bg text-slate-950 font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">+ Dosya Ekle</button>
+                <button type="button" id="btnDeleteProj" onclick="deleteActiveProject()" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">Sil</button>
+              </div>
+            </div>
+            <div id="detInfoGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+
+            <div class="pt-3 border-t border-slate-700/50 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">Proje Dosyaları</h3>
+                <span id="detFileCount" class="text-[11px] accent-text font-bold">0 dosya</span>
+              </div>
+              <div id="detFilesList" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold">Proje Notları & Yorumlar</h3>
+            <div class="flex gap-2">
+              <input id="detNoteInput" type="text" placeholder="Bir not veya yorum yazın..." onkeydown="if(event.key==='Enter') addProjectNote()" class="flex-1 rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2 text-xs focus:outline-none focus:border-sky-400" />
+              <button type="button" onclick="addProjectNote()" class="accent-bg text-slate-950 font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">Gönder</button>
+            </div>
+            <div id="detNotesList" class="space-y-2 max-h-56 overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ÇALIŞMALAR -->
+      <section id="tab-works" class="hidden">
+        <div class="glass rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">Çalışmalar & Görevler</h2>
+            <button type="button" onclick="openWorkModal()" class="accent-bg text-slate-950 font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">+ Yeni Çalışma</button>
+          </div>
+          <div id="worksList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- 4. TAKVİM -->
+      <section id="tab-calendar" class="hidden space-y-4">
+        <div class="glass rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-lg font-bold">Aylık Takvim</h2>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeMonth(-1)" class="glass px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">‹</button>
+              <span id="calLabel" class="text-sm font-bold min-w-[130px] text-center"></span>
+              <button type="button" onclick="changeMonth(1)" class="glass px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">›</button>
+              <button type="button" onclick="openEventModal()" class="accent-bg text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer ml-1">+ Etkinlik</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-400 muted">
+            <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+          </div>
+          <div id="calGrid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+        <div class="glass rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold">Tüm Etkinlikler</h3>
+          <div id="eventsList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- 5. MÜŞTERİLER -->
+      <section id="tab-clients" class="hidden">
+        <div class="glass rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">Müşteriler</h2>
+            <button type="button" onclick="openClientModal()" class="accent-bg text-slate-950 font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">+ Müşteri Ekle</button>
+          </div>
+          <div id="clientsList" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- 6. EKİP & KIDEM -->
+      <section id="tab-members" class="hidden">
+        <div class="glass rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold">Ekip & Kıdem Yönetimi</h2>
+              <p class="text-xs text-slate-400 muted mt-0.5">
+                <strong>Yönetici:</strong> Tam yetki · <strong>Kıdemli:</strong> Proje ekleyip silebilir · <strong>Kıdemsiz:</strong> Yalnızca izin verilen projeleri görür.
+              </p>
+            </div>
+            <button type="button" id="btnAddMember" onclick="openMemberModal()" class="accent-bg text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer self-start">+ Yeni Kişi</button>
+          </div>
+          <div id="membersTable" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- 7. ARKA PLAN & LOGO -->
+      <section id="tab-appearance" class="hidden space-y-4">
+        <div class="glass rounded-2xl p-5 space-y-5">
+          <div>
+            <h2 class="text-lg font-bold">Arka Plan & Görünüm</h2>
+            <p class="text-xs text-slate-400 muted mt-0.5">Hazır arka plan seçin veya bilgisayarınızdan özel görsel yükleyin.</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button type="button" onclick="setBgPreset('radial-gradient(circle at 15% 15%, #1e293b 0%, #0b1220 55%, #020617 100%)', 'dark')" class="h-20 rounded-xl border border-slate-500/40 cursor-pointer flex items-end p-2 text-[11px] font-bold text-white" style="background: radial-gradient(circle at 15% 15%, #1e293b 0%, #0b1220 55%, #020617 100%)">Gece Mavisi</button>
+            <button type="button" onclick="setBgPreset('linear-gradient(135deg, #1e1b4b 0%, #4c1d95 50%, #0f172a 100%)', 'dark')" class="h-20 rounded-xl border border-slate-500/40 cursor-pointer flex items-end p-2 text-[11px] font-bold text-white" style="background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 50%, #0f172a 100%)">Mor Nebula</button>
+            <button type="button" onclick="setBgPreset('linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #020617 100%)', 'dark')" class="h-20 rounded-xl border border-slate-500/40 cursor-pointer flex items-end p-2 text-[11px] font-bold text-white" style="background: linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #020617 100%)">Zümrüt</button>
+            <button type="button" onclick="setBgPreset('linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 55%, #dbeafe 100%)', 'light')" class="h-20 rounded-xl border border-slate-400/60 cursor-pointer flex items-end p-2 text-[11px] font-bold text-slate-900" style="background: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 55%, #dbeafe 100%)">Açık Bulut</button>
+          </div>
+          <div class="pt-3 border-t border-slate-700/50 space-y-2.5">
+            <label class="block text-xs font-bold">Özel Arka Plan Görseli Yükle</label>
+            <div class="flex flex-wrap items-center gap-3">
+              <input type="file" accept="image/*" onchange="uploadBgImage(event)" class="text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-sky-500/20 file:text-sky-300 cursor-pointer" />
+              <button type="button" onclick="setBgPreset('radial-gradient(circle at 15% 15%, #1e293b 0%, #0b1220 55%, #020617 100%)', 'dark')" class="glass text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">Varsayılana Dön</button>
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-700/50 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">Marka Adı</label>
+              <input id="brandNameInp" type="text" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Alt Başlık</label>
+              <input id="brandSubInp" type="text" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Logo Harfleri (Görsel yoksa)</label>
+              <input id="brandInitialsInp" type="text" maxlength="3" placeholder="DA" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-700/50 space-y-2.5">
+            <label for="brandLogoFile" class="block text-xs font-bold">Logo Fotoğrafı / Görseli Yükle</label>
+            <div class="flex flex-wrap items-center gap-3">
+              <div id="brandLogoPreview" class="w-12 h-12 rounded-xl accent-bg flex items-center justify-center font-extrabold text-slate-950 text-sm overflow-hidden shrink-0 border border-slate-600/50">
+                DA
+              </div>
+              <input id="brandLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" onchange="uploadBrandLogo(event)" class="text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-sky-500/20 file:text-sky-300 cursor-pointer" />
+              <button type="button" onclick="removeBrandLogo()" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">Logoyu Kaldır</button>
+              <button type="button" onclick="saveBrand()" class="accent-bg text-slate-950 font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">Markayı Kaydet</button>
+            </div>
+            <p class="text-[11px] text-slate-400 muted">PNG, JPG, WebP, GIF veya SVG seçebilirsiniz. Görseller tarayıcı hafızasına sığacak şekilde otomatik optimize edilir.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. İŞLEM GEÇMİŞİ -->
+      <section id="tab-logs" class="hidden">
+        <div class="glass rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">İşlem Geçmişi</h2>
+            <button type="button" onclick="clearLogs()" class="bg-rose-500/20 text-rose-300 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Temizle</button>
+          </div>
+          <div id="logsList" class="space-y-2 max-h-[460px] overflow-y-auto"></div>
+        </div>
+      </section>
+
+      <!-- 9. ÇÖP KUTUSU -->
+      <section id="tab-trash" class="hidden">
+        <div class="glass rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">Çöp Kutusu</h2>
+            <button type="button" onclick="emptyTrash()" class="bg-rose-500/20 text-rose-300 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Çöpü Boşalt</button>
+          </div>
+          <div id="trashList" class="space-y-2.5"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODALLAR ==================== -->
+  <!-- Proje Ekle Modal -->
+  <div id="projectModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="glass w-full max-w-lg rounded-2xl p-6 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <h3 class="text-lg font-bold">Yeni Proje Oluştur</h3>
+      <input id="projTitle" type="text" placeholder="Proje Adı *" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm" />
+      <input id="projClient" type="text" placeholder="Müşteri (isteğe bağlı)" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2 text-sm" />
+      <textarea id="projDesc" rows="2" placeholder="Açıklama..." class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2 text-sm"></textarea>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <select id="projStatus" class="rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs">
+          <option value="Planlandı">Planlandı</option>
+          <option value="Devam Ediyor">Devam Ediyor</option>
+          <option value="Revizyonda">Revizyonda</option>
+          <option value="Tamamlandı">Tamamlandı</option>
+        </select>
+        <input id="projDue" type="date" class="rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs" />
+        <input id="projMaxMembers" type="number" min="1" max="50" value="5" placeholder="Kişi sınırı" class="rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs" />
+      </div>
+      <div>
+        <div class="text-xs font-medium mb-1.5">Projeyi Görebilecek Kişiler (Kişi Sınırına Göre)</div>
+        <div id="projMembersBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto p-2.5 rounded-xl bg-slate-900/50 border border-slate-700/70"></div>
+      </div>
+      <p id="projMsg" class="text-xs text-rose-400 min-h-[16px]"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('projectModal')" class="glass px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Vazgeç</button>
+        <button type="button" onclick="saveProject()" class="accent-bg text-slate-950 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dosya Ekle Modal -->
+  <div id="fileModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="glass w-full max-w-md rounded-2xl p-6 space-y-3.5">
+      <h3 class="text-lg font-bold">Projeye Dosya Ekle</h3>
+      <input id="fileUploadInput" type="file" multiple class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-sky-500/20 file:text-sky-300 cursor-pointer" />
+      <select id="fileCatInput" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs">
+        <option value="Tasarım">Tasarım</option>
+        <option value="Doküman">Doküman</option>
+        <option value="Medya">Medya</option>
+        <option value="Diğer">Diğer</option>
+      </select>
+      <input id="fileNoteInput" type="text" placeholder="Not (isteğe bağlı)" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('fileModal')" class="glass px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Vazgeç</button>
+        <button type="button" onclick="saveFiles()" class="accent-bg text-slate-950 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Yükle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Çalışma Modal -->
+  <div id="workModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="glass w-full max-w-md rounded-2xl p-6 space-y-3.5">
+      <h3 class="text-lg font-bold">Yeni Çalışma / Görev</h3>
+      <input id="workTitle" type="text" placeholder="Görev başlığı *" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm" />
+      <select id="workProj" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs"></select>
+      <input id="workDate" type="date" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('workModal')" class="glass px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Vazgeç</button>
+        <button type="button" onclick="saveWork()" class="accent-bg text-slate-950 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Takvim Modal -->
+  <div id="eventModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="glass w-full max-w-md rounded-2xl p-6 space-y-3.5">
+      <h3 class="text-lg font-bold">Takvime Etkinlik Ekle</h3>
+      <input id="evTitle" type="text" placeholder="Etkinlik başlığı *" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm" />
+      <input id="evDate" type="date" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-xs" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('eventModal')" class="glass px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Vazgeç</button>
+        <button type="button" onclick="saveEvent()" class="accent-bg text-slate-950 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Müşteri Modal -->
+  <div id="clientModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="glass w-full max-w-md rounded-2xl p-6 space-y-3.5">
+      <h3 class="text-lg font-bold">Yeni Müşteri</h3>
+      <input id="cliName" type="text" placeholder="Firma / Kişi Adı *" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm" />
+      <input id="cliContact" type="text" placeholder="Telefon veya e-posta" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('clientModal')" class="glass px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Vazgeç</button>
+        <button type="button" onclick="saveClient()" class="accent-bg text-slate-950 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Üye Ekle Modal -->
+  <div id="memberModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="glass w-full max-w-md rounded-2xl p-6 space-y-3.5">
+      <h3 class="text-lg font-bold">Yeni Kişi Ekle</h3>
+      <input id="memName" type="text" placeholder="Ad Soyad *" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm" />
+      <input id="memUser" type="text" placeholder="Kullanıcı Adı *" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2 text-sm" />
+      <input id="memPass" type="password" placeholder="Şifre (min. 6 karakter) *" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2 text-sm" />
+      <select id="memRank" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3 py-2 text-sm">
+        <option value="junior">Kıdemsiz (Proje ekleyemez)</option>
+        <option value="senior">Kıdemli (Proje ekleyebilir)</option>
+        <option value="admin">Yönetici (Tam yetki)</option>
+      </select>
+      <p id="memMsg" class="text-xs text-rose-400 min-h-[16px]"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('memberModal')" class="glass px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Vazgeç</button>
+        <button type="button" onclick="saveMember()" class="accent-bg text-slate-950 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Ekle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dosya Önizleme Modal -->
+  <div id="previewModal" class="fixed inset-0 bg-black/85 hidden items-center justify-center p-4 z-50">
+    <div class="glass w-full max-w-4xl max-h-[90vh] rounded-2xl p-5 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 id="previewTitle" class="text-sm font-bold truncate"></h3>
+        <button type="button" onclick="closeModal('previewModal')" class="bg-rose-500/20 text-rose-300 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Kapat</button>
+      </div>
+      <div id="previewBody" class="flex-1 overflow-auto flex items-center justify-center bg-slate-950/60 rounded-xl p-3 min-h-[280px]"></div>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = 'daStudioUnifiedV1';
+    const DEFAULT_BG = 'radial-gradient(circle at 15% 15%, #1e293b 0%, #0b1220 55%, #020617 100%)';
+
+    let db = null;
+    let me = null;
+    let activeProjectId = null;
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+
+    window.addEventListener('error', () => {
+      try { toast('Beklenmeyen bir hata oluştu; sayfa güvenli modda çalışmaya devam ediyor.'); } catch {}
+    });
+    window.addEventListener('unhandledrejection', () => {
+      try { toast('İşlem sırasında bir hata yakalandı. Lütfen tekrar deneyin.'); } catch {}
+    });
+
+    function normalize(raw) {
+      return {
+        users: Array.isArray(raw?.users) ? raw.users : [],
+        projects: Array.isArray(raw?.projects) ? raw.projects : [],
+        works: Array.isArray(raw?.works) ? raw.works : [],
+        events: Array.isArray(raw?.events) ? raw.events : [],
+        clients: Array.isArray(raw?.clients) ? raw.clients : [],
+        logs: Array.isArray(raw?.logs) ? raw.logs : [],
+        trash: Array.isArray(raw?.trash) ? raw.trash : [],
+        appearance: raw?.appearance || { bg: DEFAULT_BG, mode: 'dark' },
+        branding: raw?.branding || { name: 'DA Studio', sub: 'Birleşik Kontrol Paneli', initials: 'DA', logoImage: '' }
+      };
+    }
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return normalize({});
+        return normalize(JSON.parse(raw));
+      } catch {
+        return normalize({});
+      }
+    }
+    function saveData() {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        return true;
+      } catch (err) {
+        toast('Tarayıcı hafızası dolu! Logoyu kaldırmayı veya yedek alıp eski verileri temizlemeyi deneyin.');
+        return false;
+      }
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+    function rankLabel(r) { return r === 'admin' ? 'Yönetici' : r === 'senior' ? 'Kıdemli' : 'Kıdemsiz'; }
+    function canManageProjects() { return me && (me.rank === 'admin' || me.rank === 'senior'); }
+    function isAdminUser() { return Boolean(me && me.rank === 'admin'); }
+    function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function fmtDate(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+    function addLog(action, detail = '') {
+      db.logs.unshift({ time: new Date().toLocaleString('tr-TR'), user: me ? me.name : 'Sistem', action, detail });
+      if (db.logs.length > 200) db.logs.length = 200;
+    }
+
+    function applyVisuals() {
+      const bg = db?.appearance?.bg || DEFAULT_BG;
+      const mode = db?.appearance?.mode || 'dark';
+      document.documentElement.style.setProperty('--bg-style', bg);
+      document.body.classList.toggle('light-theme', mode === 'light');
+      const b = db?.branding || { name: 'DA Studio', sub: 'Birleşik Kontrol Paneli', initials: 'DA', logoImage: '' };
+      const initials = (b.initials || b.name || 'DA').slice(0, 3).toUpperCase();
+      ['loginBrandName', 'sideBrandName'].forEach(id => document.getElementById(id).textContent = b.name);
+      ['loginBrandSub', 'sideBrandSub'].forEach(id => document.getElementById(id).textContent = b.sub);
+      ['loginLogoMark', 'sideLogoMark'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (b.logoImage) {
+          el.innerHTML = `<img src="${esc(b.logoImage)}" alt="Logo" class="w-full h-full object-contain bg-white/10" onerror="this.parentElement.textContent='${esc(initials)}'" />`;
+        } else {
+          el.textContent = initials;
+        }
+      });
+      const bni = document.getElementById('brandNameInp');
+      const bsi = document.getElementById('brandSubInp');
+      const bii = document.getElementById('brandInitialsInp');
+      const bprev = document.getElementById('brandLogoPreview');
+      if (bni) bni.value = b.name;
+      if (bsi) bsi.value = b.sub;
+      if (bii) bii.value = b.initials || initials;
+      if (bprev) {
+        if (b.logoImage) {
+          bprev.innerHTML = `<img src="${esc(b.logoImage)}" alt="Logo Önizleme" class="w-full h-full object-contain bg-white/10" onerror="this.parentElement.textContent='${esc(initials)}'" />`;
+        } else {
+          bprev.textContent = initials;
+        }
+      }
+    }
+
+    function init() {
+      db = loadData();
+      applyVisuals();
+      if (!db || !db.users.length) {
+        document.getElementById('authTitle').textContent = 'Yönetici Hesabını Oluştur';
+        document.getElementById('authSubtitle').textContent = 'İlk kurulum: Başlamak için yönetici hesabı oluşturun.';
+        document.getElementById('setupBox').classList.remove('hidden');
+        document.getElementById('loginBox').classList.add('hidden');
+      } else {
+        document.getElementById('authTitle').textContent = 'Giriş Yap';
+        document.getElementById('authSubtitle').textContent = 'Devam etmek için hesabınızla oturum açın.';
+        document.getElementById('setupBox').classList.add('hidden');
+        document.getElementById('loginBox').classList.remove('hidden');
+      }
+    }
+
+    function handleSetup() {
+      const name = document.getElementById('setupName').value.trim();
+      const username = document.getElementById('setupUser').value.trim();
+      const password = document.getElementById('setupPass').value || '';
+      if (!name || !username || password.length < 6) {
+        document.getElementById('authMsg').textContent = 'Ad, kullanıcı adı ve en az 6 karakterli şifre gerekli.';
+        return;
+      }
+      db = normalize({ users: [{ name, username, password, rank: 'admin' }] });
+      addLog('Sistem kuruldu', `@${username}`);
+      saveData();
+      document.getElementById('authMsg').textContent = '';
+      document.getElementById('setupBox').classList.add('hidden');
+      document.getElementById('loginBox').classList.remove('hidden');
+      document.getElementById('authTitle').textContent = 'Giriş Yap';
+      document.getElementById('loginUser').value = username;
+    }
+
+    function handleLogin() {
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value || '';
+      const found = (db.users || []).find(x => x.username.toLowerCase() === u.toLowerCase() && x.password === p);
+      if (!found) { document.getElementById('authMsg').textContent = 'Kullanıcı adı veya şifre hatalı.'; return; }
+      me = found;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('userAvatar').textContent = me.name.charAt(0).toUpperCase();
+      document.getElementById('userNameDisplay').textContent = me.name;
+      document.getElementById('userRankBadge').textContent = rankLabel(me.rank);
+      addLog('Giriş yapıldı', `@${me.username}`);
+      saveData();
+      switchTab('overview');
+    }
+
+    function handleLogout() {
+      me = null; activeProjectId = null;
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('loginPass').value = '';
+    }
+
+    function switchTab(tab) {
+      if ((tab === 'members' || tab === 'appearance' || tab === 'logs') && !isAdminUser()) {
+        toast('Bu alan yalnızca Yöneticilere açıktır.');
+        tab = 'overview';
+      }
+      ['overview','projects','works','calendar','clients','members','appearance','logs','trash'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('bg-sky-500/20', active);
+        b.classList.toggle('accent-text', active);
+      });
+      const titles = {
+        overview: ['Genel Bakış', 'Çalışma alanınızın güncel özeti.'],
+        projects: ['Projeler & Dosyalar', 'Yetkinize göre görebildiğiniz projeler ve dosyalar.'],
+        works: ['Çalışmalar', 'Görev ve çalışma takibi.'],
+        calendar: ['Takvim', 'Aylık etkinlik ve teslim tarihleri.'],
+        clients: ['Müşteriler', 'Müşteri kayıtları ve iletişim bilgileri.'],
+        members: ['Ekip & Kıdem', 'Kıdem seviyeleri ve proje ekleme yetkileri.'],
+        appearance: ['Arka Plan & Logo', 'Arka plan görseli, tema ve marka ayarları.'],
+        logs: ['İşlem Geçmişi', 'Sistemdeki tüm hareketlerin kaydı.'],
+        trash: ['Çöp Kutusu', 'Silinen projeleri ve dosyaları geri yükleyin.']
+      };
+      document.getElementById('pageHeaderTitle').textContent = titles[tab][0];
+      document.getElementById('pageHeaderSub').textContent = titles[tab][1];
+      if (tab === 'projects' && !activeProjectId) backToProjects();
+      renderAll();
+    }
+
+    function getVisibleProjects() {
+      return (db.projects || []).filter(p => {
+        if (me && me.rank === 'admin') return true;
+        return (p.allowedUsers || []).includes(me.username) || p.createdBy === me.username;
+      });
+    }
+
+    function renderAll() {
+      applyVisuals();
+      document.getElementById('btnQuickProject').classList.toggle('hidden', !canManageProjects());
+      document.getElementById('permissionNotice').classList.toggle('hidden', canManageProjects());
+      document.getElementById('btnAdminMembersTab').classList.toggle('hidden', !isAdminUser());
+      document.getElementById('btnAdminAppearanceTab').classList.toggle('hidden', !isAdminUser());
+      document.getElementById('btnAdminLogsTab').classList.toggle('hidden', !isAdminUser());
+      document.getElementById('btnAddMember').classList.toggle('hidden', !isAdminUser());
+      if (!isAdminUser() && (!document.getElementById('tab-members').classList.contains('hidden') || !document.getElementById('tab-appearance').classList.contains('hidden') || !document.getElementById('tab-logs').classList.contains('hidden'))) {
+        switchTab('overview');
+        return;
+      }
+      renderOverview();
+      renderProjects();
+      if (activeProjectId) {
+        const p = db.projects.find(x => x.id === activeProjectId);
+        if (p) renderProjectDetail(p); else backToProjects();
+      }
+      renderWorks();
+      renderCalendar();
+      renderClients();
+      renderMembers();
+      renderLogs();
+      renderTrash();
+    }
+
+    function renderOverview() {
+      const vp = getVisibleProjects();
+      const totalFiles = vp.reduce((s, p) => s + (p.files || []).length, 0);
+      document.getElementById('statProjects').textContent = vp.length;
+      document.getElementById('statFiles').textContent = totalFiles;
+      document.getElementById('statWorks').textContent = db.works.length;
+      document.getElementById('statUsers').textContent = db.users.length;
+      document.getElementById('overviewProjects').innerHTML = vp.length
+        ? vp.slice(-4).reverse().map(p => `<div onclick="switchTab('projects'); openProjectDetail('${esc(p.id)}')" class="flex justify-between p-2.5 rounded-xl bg-slate-900/40 cursor-pointer hover:bg-slate-800/60"><span class="font-semibold">${esc(p.name)}</span><span class="accent-text">${(p.files||[]).length} dosya</span></div>`).join('')
+        : '<div class="text-slate-400 muted">Görünen proje yok.</div>';
+      document.getElementById('overviewEvents').innerHTML = db.events.length
+        ? db.events.slice(-4).reverse().map(e => `<div class="flex justify-between p-2.5 rounded-xl bg-slate-900/40"><span>${esc(e.title)}</span><span class="text-slate-400">${esc(e.date)}</span></div>`).join('')
+        : '<div class="text-slate-400 muted">Etkinlik yok.</div>';
+    }
+
+    /* PROJELER */
+    function openProjectModal() {
+      if (!canManageProjects()) { toast('Kıdemsiz kullanıcılar proje ekleyemez.'); return; }
+      document.getElementById('projTitle').value = '';
+      document.getElementById('projClient').value = '';
+      document.getElementById('projDesc').value = '';
+      document.getElementById('projDue').value = '';
+      document.getElementById('projMaxMembers').value = '5';
+      document.getElementById('projMsg').textContent = '';
+      document.getElementById('projMembersBox').innerHTML = db.users.map(u => `
+        <label class="flex items-center gap-2 text-xs cursor-pointer">
+          <input type="checkbox" class="pm-cb accent-sky-400" value="${esc(u.username)}" ${u.username === me.username ? 'checked' : ''} />
+          <span>${esc(u.name)} <span class="text-slate-400">(${rankLabel(u.rank)})</span></span>
+        </label>
+      `).join('');
+      openModal('projectModal');
+    }
+    function saveProject() {
+      if (!canManageProjects()) return;
+      const name = document.getElementById('projTitle').value.trim();
+      const maxMembers = Math.max(1, parseInt(document.getElementById('projMaxMembers').value, 10) || 1);
+      const selected = Array.from(document.querySelectorAll('.pm-cb:checked')).map(c => c.value);
+      if (!name) { document.getElementById('projMsg').textContent = 'Proje adı zorunludur.'; return; }
+      if (selected.length > maxMembers) { document.getElementById('projMsg').textContent = `Kişi sınırı aşıldı! En fazla ${maxMembers} kişi.`; return; }
+      db.projects.push({
+        id: 'p_' + Date.now(),
+        name,
+        client: document.getElementById('projClient').value.trim(),
+        description: document.getElementById('projDesc').value.trim(),
+        status: document.getElementById('projStatus').value,
+        dueDate: document.getElementById('projDue').value || '',
+        maxMembers,
+        allowedUsers: selected,
+        createdBy: me.username,
+        createdByName: me.name,
+        createdAt: new Date().toLocaleDateString('tr-TR'),
+        files: [],
+        notes: []
+      });
+      addLog('Proje eklendi', `${name} (Sınır: ${maxMembers})`);
+      saveData(); closeModal('projectModal'); renderAll(); toast('Proje oluşturuldu.');
+    }
+    function renderProjects() {
+      const q = (document.getElementById('projectSearch').value || '').toLowerCase();
+      const f = document.getElementById('projectFilter').value;
+      const list = getVisibleProjects().filter(p => {
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.client||'').toLowerCase().includes(q) || (p.description||'').toLowerCase().includes(q);
+        const matchF = f === 'all' || p.status === f;
+        return matchQ && matchF;
+      });
+      document.getElementById('projectsGrid').innerHTML = list.length ? list.map(p => `
+        <div onclick="openProjectDetail('${esc(p.id)}')" class="glass rounded-2xl p-5 hover:border-sky-400/60 cursor-pointer flex flex-col justify-between gap-4 transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 accent-text">${esc(p.status)}</span>
+              <span class="text-[11px] text-slate-400 muted">${(p.allowedUsers||[]).length}/${p.maxMembers||5} Kişi · ${(p.files||[]).length} Dosya</span>
+            </div>
+            <h3 class="text-base font-bold">${esc(p.name)}</h3>
+            ${p.client ? `<div class="text-xs accent-text mt-1">Müşteri: ${esc(p.client)}</div>` : ''}
+            <p class="text-xs text-slate-400 muted mt-1">${esc(p.description || 'Detay için tıklayın.')}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-700/50 flex justify-between text-[11px] text-slate-400 muted">
+            <span>${p.dueDate ? 'Teslim: ' + esc(p.dueDate) : esc(p.createdAt)}</span>
+            <span class="accent-text font-bold">Aç →</span>
+          </div>
+        </div>
+      `).join('') : '<div class="col-span-full glass rounded-2xl p-10 text-center text-xs text-slate-400 muted">Gösterilecek proje yok.</div>';
+    }
+    function openProjectDetail(id) {
+      const p = db.projects.find(x => x.id === id);
+      if (!p) return;
+      activeProjectId = id;
+      document.getElementById('projectsListView').classList.add('hidden');
+      document.getElementById('projectDetailView').classList.remove('hidden');
+      renderProjectDetail(p);
+    }
+    function backToProjects() {
+      activeProjectId = null;
+      document.getElementById('projectDetailView').classList.add('hidden');
+      document.getElementById('projectsListView').classList.remove('hidden');
+    }
+    function renderProjectDetail(p) {
+      document.getElementById('detTitle').textContent = p.name;
+      document.getElementById('detMeta').textContent = `Oluşturan: ${p.createdByName||p.createdBy} · Sınır: ${(p.allowedUsers||[]).length}/${p.maxMembers||5} kişi`;
+      document.getElementById('btnAddFile').classList.toggle('hidden', !canManageProjects());
+      document.getElementById('btnDeleteProj').classList.toggle('hidden', !canManageProjects());
+      document.getElementById('detInfoGrid').innerHTML = `
+        <div class="rounded-xl bg-slate-900/40 p-3"><div class="text-slate-400">Durum</div><div class="font-bold mt-0.5">${esc(p.status)}</div></div>
+        <div class="rounded-xl bg-slate-900/40 p-3"><div class="text-slate-400">Müşteri</div><div class="font-bold mt-0.5">${esc(p.client || 'Belirtilmemiş')}</div></div>
+        <div class="rounded-xl bg-slate-900/40 p-3"><div class="text-slate-400">Erişimi Olanlar</div><div class="font-bold mt-0.5 truncate">${(p.allowedUsers||[]).map(u=>esc(u)).join(', ')||'Tümü'}</div></div>
+      `;
+      const files = p.files || [];
+      document.getElementById('detFileCount').textContent = `${files.length} dosya`;
+      document.getElementById('detFilesList').innerHTML = files.length ? files.map(f => {
+        const canPrev = (f.type||'').startsWith('image/') || f.type === 'application/pdf';
+        return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl bg-slate-900/40 border border-slate-700/50 p-3 text-xs">
+          <div><div class="font-bold">${esc(f.name)} <span class="accent-text font-normal">(${esc(f.category)})</span></div><div class="text-slate-400 text-[11px]">${esc(f.addedAt)} · ${esc(f.addedBy)} ${f.note ? '· '+esc(f.note) : ''}</div></div>
+          <div class="flex gap-2 shrink-0">
+            ${canPrev ? `<button type="button" onclick="previewFile('${esc(f.id)}')" class="bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-lg font-bold cursor-pointer">Önizle</button>` : ''}
+            <a href="${f.dataUrl}" download="${esc(f.name)}" class="bg-sky-500/20 text-sky-300 px-2.5 py-1 rounded-lg font-bold">İndir</a>
+            ${canManageProjects() ? `<button type="button" onclick="deleteFile('${esc(f.id)}')" class="bg-rose-500/20 text-rose-300 px-2.5 py-1 rounded-lg font-bold cursor-pointer">Sil</button>` : ''}
+          </div>
+        </div>`;
+      }).join('') : '<div class="text-xs text-slate-400 muted">Henüz dosya eklenmemiş.</div>';
+      const notes = p.notes || [];
+      document.getElementById('detNotesList').innerHTML = notes.length ? notes.map(n => `
+        <div class="rounded-xl bg-slate-900/40 p-3 text-xs"><div class="flex justify-between text-[11px] text-slate-400 mb-1"><span class="font-bold accent-text">${esc(n.author)}</span><span>${esc(n.time)}</span></div><div>${esc(n.text)}</div></div>
+      `).join('') : '<div class="text-xs text-slate-400 muted">Henüz not yok.</div>';
+    }
+    function openFileModal() { if (canManageProjects()) { document.getElementById('fileUploadInput').value=''; document.getElementById('fileNoteInput').value=''; openModal('fileModal'); } }
+    function saveFiles() {
+      const p = db.projects.find(x => x.id === activeProjectId);
+      const files = Array.from(document.getElementById('fileUploadInput').files || []);
+      if (!p || !files.length) return;
+      if (!p.files) p.files = [];
+      const oversized = files.filter(f => f.size > 3 * 1024 * 1024);
+      const validFiles = files.filter(f => f.size <= 3 * 1024 * 1024);
+      if (oversized.length) toast(`${oversized.length} dosya 3 MB sınırını aştığı için atlandı.`);
+      if (!validFiles.length) return;
+      let done = 0;
+      validFiles.forEach(f => {
+        const r = new FileReader();
+        r.onload = e => {
+          p.files.push({ id: 'f_'+Date.now()+'_'+Math.random().toString(36).slice(2,5), name: f.name, type: f.type, category: document.getElementById('fileCatInput').value, note: document.getElementById('fileNoteInput').value.trim(), addedAt: new Date().toLocaleString('tr-TR'), addedBy: me.name, dataUrl: e.target.result });
+          if (++done === validFiles.length) {
+            addLog('Dosya yüklendi', `${validFiles.length} dosya -> ${p.name}`);
+            if (saveData()) { closeModal('fileModal'); renderAll(); toast('Dosyalar eklendi.'); }
+          }
+        };
+        r.onerror = () => {
+          done++;
+          toast(`"${f.name}" okunamadı.`);
+        };
+        r.readAsDataURL(f);
+      });
+    }
+    function previewFile(fid) {
+      const p = db.projects.find(x => x.id === activeProjectId);
+      const f = (p?.files||[]).find(x => x.id === fid);
+      if (!f) return;
+      document.getElementById('previewTitle').textContent = f.name;
+      document.getElementById('previewBody').innerHTML = (f.type||'').startsWith('image/')
+        ? `<img src="${f.dataUrl}" class="max-w-full max-h-[70vh] rounded-lg object-contain" />`
+        : `<iframe src="${f.dataUrl}" class="w-full h-[70vh] rounded-lg bg-white"></iframe>`;
+      openModal('previewModal');
+    }
+    function deleteFile(fid) {
+      if (!canManageProjects()) return;
+      const p = db.projects.find(x => x.id === activeProjectId);
+      const f = (p?.files||[]).find(x => x.id === fid);
+      if (!p || !f) return;
+      db.trash.unshift({ id: 'tr_'+Date.now(), type: 'file', name: f.name, projectId: p.id, deletedAt: new Date().toLocaleString('tr-TR'), deletedBy: me.name, data: f });
+      p.files = p.files.filter(x => x.id !== fid);
+      addLog('Dosya silindi', f.name);
+      saveData(); renderAll(); toast('Dosya Çöp Kutusuna taşındı.');
+    }
+    function deleteActiveProject() {
+      if (!canManageProjects()) return;
+      const p = db.projects.find(x => x.id === activeProjectId);
+      if (!p) return;
+      db.trash.unshift({ id: 'tr_'+Date.now(), type: 'project', name: p.name, deletedAt: new Date().toLocaleString('tr-TR'), deletedBy: me.name, data: p });
+      db.projects = db.projects.filter(x => x.id !== activeProjectId);
+      addLog('Proje silindi', p.name);
+      backToProjects(); saveData(); renderAll(); toast('Proje Çöp Kutusuna taşındı.');
+    }
+    function addProjectNote() {
+      const p = db.projects.find(x => x.id === activeProjectId);
+      const inp = document.getElementById('detNoteInput');
+      if (!p || !inp.value.trim()) return;
+      if (!p.notes) p.notes = [];
+      p.notes.unshift({ author: me.name, time: new Date().toLocaleString('tr-TR'), text: inp.value.trim() });
+      inp.value = ''; addLog('Yorum eklendi', p.name); saveData(); renderProjectDetail(p);
+    }
+
+    /* ÇALIŞMALAR */
+    function openWorkModal() {
+      document.getElementById('workTitle').value=''; document.getElementById('workDate').value=fmtDate(new Date());
+      document.getElementById('workProj').innerHTML = `<option value="">Genel</option>` + getVisibleProjects().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+      openModal('workModal');
+    }
+    function saveWork() {
+      const title = document.getElementById('workTitle').value.trim();
+      if (!title) return;
+      db.works.push({ id: 'w_'+Date.now(), title, projectId: document.getElementById('workProj').value, date: document.getElementById('workDate').value, done: false });
+      addLog('Çalışma eklendi', title); saveData(); closeModal('workModal'); renderAll();
+    }
+    function toggleWork(id) { const w = db.works.find(x=>x.id===id); if (w) { w.done=!w.done; saveData(); renderWorks(); } }
+    function delWork(id) { db.works = db.works.filter(x=>x.id!==id); saveData(); renderAll(); }
+    function renderWorks() {
+      document.getElementById('worksList').innerHTML = db.works.length ? db.works.map(w => `
+        <div class="flex items-center justify-between rounded-xl bg-slate-900/40 p-3 text-xs">
+          <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" ${w.done?'checked':''} onchange="toggleWork('${esc(w.id)}')" class="accent-sky-400" /><span class="${w.done?'line-through text-slate-400':'font-semibold'}">${esc(w.title)}</span> <span class="text-slate-400">${esc(w.date)}</span></label>
+          <button type="button" onclick="delWork('${esc(w.id)}')" class="bg-rose-500/20 text-rose-300 px-2.5 py-1 rounded-lg font-bold cursor-pointer">Sil</button>
+        </div>
+      `).join('') : '<div class="text-xs text-slate-400 muted">Henüz çalışma yok.</div>';
+    }
+
+    /* TAKVİM */
+    function changeMonth(d) { calMonth+=d; if(calMonth<0){calMonth=11;calYear--;} if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); }
+    function openEventModal(date) { document.getElementById('evTitle').value=''; document.getElementById('evDate').value=date||fmtDate(new Date()); openModal('eventModal'); }
+    function saveEvent() {
+      const title = document.getElementById('evTitle').value.trim(); const date = document.getElementById('evDate').value;
+      if (!title || !date) return;
+      db.events.push({ id:'e_'+Date.now(), title, date }); addLog('Etkinlik eklendi', title); saveData(); closeModal('eventModal'); renderAll();
+    }
+    function delEvent(id) { db.events=db.events.filter(x=>x.id!==id); saveData(); renderAll(); }
+    function renderCalendar() {
+      const mNames = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+      document.getElementById('calLabel').textContent = `${mNames[calMonth]} ${calYear}`;
+      const start = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
+      const days = new Date(calYear, calMonth+1, 0).getDate();
+      const today = fmtDate(new Date());
+      let html = '';
+      for (let i=0;i<start;i++) html += `<div class="min-h-[54px] rounded-lg bg-slate-900/20"></div>`;
+      for (let d=1;d<=days;d++) {
+        const key = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const evs = db.events.filter(e=>e.date===key);
+        html += `<div onclick="openEventModal('${key}')" class="min-h-[54px] rounded-lg border ${key===today?'border-sky-400 bg-sky-500/10':'border-slate-700/50 bg-slate-900/35'} p-1.5 cursor-pointer text-[11px]"><div class="font-bold">${d}</div>${evs.slice(0,2).map(e=>`<div class="truncate bg-sky-500/20 accent-text rounded px-1 mt-0.5 text-[10px]">${esc(e.title)}</div>`).join('')}</div>`;
+      }
+      document.getElementById('calGrid').innerHTML = html;
+      document.getElementById('eventsList').innerHTML = db.events.length ? db.events.map(e => `<div class="flex justify-between rounded-xl bg-slate-900/40 px-3 py-2 text-xs"><span><b>${esc(e.title)}</b> · ${esc(e.date)}</span><button type="button" onclick="delEvent('${esc(e.id)}')" class="bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded font-bold cursor-pointer">Sil</button></div>`).join('') : '<div class="text-xs text-slate-400 muted">Etkinlik yok.</div>';
+    }
+
+    /* MÜŞTERİLER */
+    function openClientModal() { document.getElementById('cliName').value=''; document.getElementById('cliContact').value=''; openModal('clientModal'); }
+    function saveClient() {
+      const name = document.getElementById('cliName').value.trim(); if (!name) return;
+      db.clients.push({ id:'c_'+Date.now(), name, contact: document.getElementById('cliContact').value.trim() });
+      addLog('Müşteri eklendi', name); saveData(); closeModal('clientModal'); renderAll();
+    }
+    function delClient(id) { db.clients=db.clients.filter(x=>x.id!==id); saveData(); renderAll(); }
+    function renderClients() {
+      document.getElementById('clientsList').innerHTML = db.clients.length ? `<table class="w-full text-left text-xs"><thead><tr class="border-b border-slate-700/50 text-slate-400"><th class="py-2 px-3">Müşteri</th><th class="py-2 px-3">İletişim</th><th class="py-2 px-3 text-right">İşlem</th></tr></thead><tbody>${db.clients.map(c=>`<tr class="border-b border-slate-700/30"><td class="py-2.5 px-3 font-semibold">${esc(c.name)}</td><td class="py-2.5 px-3 text-slate-400">${esc(c.contact||'—')}</td><td class="py-2.5 px-3 text-right"><button type="button" onclick="delClient('${esc(c.id)}')" class="bg-rose-500/20 text-rose-300 px-2.5 py-1 rounded-lg font-bold cursor-pointer">Sil</button></td></tr>`).join('')}</tbody></table>` : '<div class="text-xs text-slate-400 muted">Henüz müşteri yok.</div>';
+    }
+
+    /* EKİP & KIDEM */
+    function openMemberModal() {
+      if (!isAdminUser()) { toast('Yalnızca Yöneticiler yeni kişi ekleyebilir.'); return; }
+      document.getElementById('memName').value=''; document.getElementById('memUser').value=''; document.getElementById('memPass').value=''; document.getElementById('memMsg').textContent=''; openModal('memberModal');
+    }
+    function saveMember() {
+      if (!isAdminUser()) return;
+      const name = document.getElementById('memName').value.trim(); const username = document.getElementById('memUser').value.trim(); const password = document.getElementById('memPass').value || ''; const rank = document.getElementById('memRank').value;
+      if (!name || !username || password.length < 6) { document.getElementById('memMsg').textContent='Tüm alanları doldurun (şifre min. 6 karakter).'; return; }
+      if (db.users.some(u=>u.username.toLowerCase()===username.toLowerCase())) { document.getElementById('memMsg').textContent='Kullanıcı adı mevcut.'; return; }
+      db.users.push({ name, username, password, rank }); addLog('Üye eklendi', `@${username} (${rankLabel(rank)})`); saveData(); closeModal('memberModal'); renderAll(); toast('Üye eklendi.');
+    }
+    function changeRank(username, newRank) {
+      if (!isAdminUser()) { toast('Kıdem değiştirme yetkisi yalnızca Yöneticidedir.'); return; }
+      const u = db.users.find(x=>x.username===username); if (!u || u.username===me.username) return;
+      u.rank = newRank; addLog('Kıdem değişti', `@${username} -> ${rankLabel(newRank)}`); saveData(); renderAll();
+    }
+    function removeMember(username) {
+      if (!isAdminUser() || username===me.username) { toast('Üye silme yetkisi yalnızca Yöneticidedir.'); return; }
+      db.users = db.users.filter(x=>x.username!==username); addLog('Üye silindi', `@${username}`); saveData(); renderAll();
+    }
+    function renderMembers() {
+      const isAdmin = isAdminUser();
+      if (!isAdmin) {
+        document.getElementById('membersTable').innerHTML = '<div class="text-xs text-rose-300 p-4 rounded-xl bg-rose-500/10">Bu bölüm yalnızca Yöneticiler tarafından görüntülenebilir.</div>';
+        return;
+      }
+      document.getElementById('membersTable').innerHTML = `<table class="w-full text-left text-xs"><thead><tr class="border-b border-slate-700/50 text-slate-400"><th class="py-2 px-3">Ad Soyad</th><th class="py-2 px-3">Kullanıcı Adı</th><th class="py-2 px-3">Kıdem</th><th class="py-2 px-3 text-right">İşlem</th></tr></thead><tbody>${db.users.map(u=>{
+        const self = me && u.username===me.username;
+        return `<tr class="border-b border-slate-700/30"><td class="py-2.5 px-3 font-semibold">${esc(u.name)}</td><td class="py-2.5 px-3 font-mono text-slate-400">@${esc(u.username)}</td><td class="py-2.5 px-3">${isAdmin && !self ? `<select onchange="changeRank('${esc(u.username)}', this.value)" class="rounded-lg bg-slate-900/70 border border-slate-700 px-2 py-1 text-xs"><option value="junior" ${u.rank==='junior'?'selected':''}>Kıdemsiz</option><option value="senior" ${u.rank==='senior'?'selected':''}>Kıdemli</option><option value="admin" ${u.rank==='admin'?'selected':''}>Yönetici</option></select>` : `<span class="px-2 py-0.5 rounded-full bg-sky-500/20 accent-text font-bold">${rankLabel(u.rank)}</span>`}</td><td class="py-2.5 px-3 text-right">${isAdmin && !self ? `<button type="button" onclick="removeMember('${esc(u.username)}')" class="bg-rose-500/20 text-rose-300 px-2.5 py-1 rounded-lg font-bold cursor-pointer">Sil</button>` : `<span class="text-slate-500">${self?'Siz':'—'}</span>`}</td></tr>`;
+      }).join('')}</tbody></table>`;
+    }
+
+    /* ARKA PLAN & MARKA */
+    function setBgPreset(bg, mode) {
+      if (!isAdminUser()) { toast('Görünüm ayarlarını yalnızca Yöneticiler değiştirebilir.'); return; }
+      db.appearance = { bg, mode }; saveData(); applyVisuals(); toast('Arka plan güncellendi.');
+    }
+    function uploadBgImage(e) {
+      if (!isAdminUser()) { toast('Görünüm ayarlarını yalnızca Yöneticiler değiştirebilir.'); if (e?.target) e.target.value = ''; return; }
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { db.appearance = { bg: `url('${ev.target.result}')`, mode: 'dark' }; saveData(); applyVisuals(); toast('Özel arka plan uygulandı.'); };
+      r.readAsDataURL(f);
+    }
+    function compressLogoToDataUrl(file, callback) {
+      if (file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const rawSvg = String(ev.target?.result || '');
+          const cleaned = rawSvg.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '').trim();
+          if (!cleaned.includes('<svg')) {
+            toast('Geçersiz SVG dosyası.');
+            return;
+          }
+          callback('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cleaned));
+        };
+        reader.onerror = () => toast('SVG dosyası okunamadı.');
+        reader.readAsText(file);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxSide = 256;
+            let w = img.width || 128;
+            let h = img.height || 128;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, w);
+            canvas.height = Math.max(1, h);
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              callback(String(ev.target?.result || ''));
+              return;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/png', 0.9);
+            callback(dataUrl);
+          } catch {
+            callback(String(ev.target?.result || ''));
+          }
+        };
+        img.onerror = () => toast('Görsel dosyası bozuk veya desteklenmiyor.');
+        img.src = String(ev.target?.result || '');
+      };
+      reader.onerror = () => toast('Dosya okunurken hata oluştu.');
+      reader.readAsDataURL(file);
+    }
+
+    function uploadBrandLogo(e) {
+      if (!isAdminUser()) { toast('Logo ayarlarını yalnızca Yöneticiler değiştirebilir.'); if (e?.target) e.target.value = ''; return; }
+      const input = e.target;
+      const f = input?.files?.[0];
+      if (!f) return;
+      if (f.size > 5 * 1024 * 1024) {
+        toast('Logo dosyası 5 MB altında olmalıdır.');
+        input.value = '';
+        return;
+      }
+      compressLogoToDataUrl(f, dataUrl => {
+        if (!dataUrl) {
+          toast('Logo işlenemedi.');
+          input.value = '';
+          return;
+        }
+        if (!db) db = normalize({});
+        if (!db.branding) db.branding = { name: 'DA Studio', sub: 'Birleşik Kontrol Paneli', initials: 'DA', logoImage: '' };
+        db.branding.logoImage = dataUrl;
+        if (saveData()) {
+          applyVisuals();
+          toast('Logo fotoğrafı başarıyla eklendi.');
+        }
+        input.value = '';
+      });
+    }
+    function removeBrandLogo() {
+      if (!isAdminUser()) { toast('Logo ayarlarını yalnızca Yöneticiler değiştirebilir.'); return; }
+      if (!db) db = normalize({});
+      if (!db.branding) db.branding = { name: 'DA Studio', sub: 'Birleşik Kontrol Paneli', initials: 'DA', logoImage: '' };
+      db.branding.logoImage = '';
+      if (saveData()) {
+        applyVisuals();
+        toast('Logo fotoğrafı kaldırıldı.');
+      }
+    }
+    function saveBrand() {
+      if (!isAdminUser()) { toast('Marka ayarlarını yalnızca Yöneticiler değiştirebilir.'); return; }
+      if (!db) db = normalize({});
+      const prevLogo = db.branding?.logoImage || '';
+      const name = document.getElementById('brandNameInp').value.trim() || 'DA Studio';
+      const sub = document.getElementById('brandSubInp').value.trim() || 'Birleşik Kontrol Paneli';
+      const initials = (document.getElementById('brandInitialsInp')?.value.trim() || name.slice(0, 2) || 'DA').slice(0, 3).toUpperCase();
+      db.branding = { name, sub, initials, logoImage: prevLogo };
+      if (saveData()) {
+        applyVisuals();
+        toast('Marka ve logo ayarları kaydedildi.');
+      }
+    }
+
+    /* LOG & ÇÖP KUTUSU & YEDEK */
+    function renderLogs() {
+      if (!isAdminUser()) {
+        document.getElementById('logsList').innerHTML = '<div class="text-xs text-rose-300 p-4 rounded-xl bg-rose-500/10">Bu bölüm yalnızca Yöneticiler tarafından görüntülenebilir.</div>';
+        return;
+      }
+      document.getElementById('logsList').innerHTML = db.logs.length ? db.logs.map(l=>`<div class="flex justify-between rounded-xl bg-slate-900/40 px-3 py-2 text-xs"><span><b class="accent-text">${esc(l.user)}</b> · ${esc(l.action)} <span class="text-slate-400">${esc(l.detail)}</span></span><span class="text-slate-400 text-[11px]">${esc(l.time)}</span></div>`).join('') : '<div class="text-xs text-slate-400 muted">Kayıt yok.</div>';
+    }
+    function clearLogs() {
+      if (!isAdminUser()) { toast('İşlem geçmişini yalnızca Yöneticiler temizleyebilir.'); return; }
+      db.logs=[]; saveData(); renderLogs();
+    }
+    function renderTrash() {
+      document.getElementById('trashList').innerHTML = db.trash.length ? db.trash.map(t=>`<div class="flex justify-between items-center rounded-xl bg-slate-900/40 p-3 text-xs"><div><b>${esc(t.name)}</b> <span class="accent-text">(${t.type==='project'?'Proje':'Dosya'})</span><div class="text-slate-400 text-[11px]">${esc(t.deletedAt)}</div></div><div class="flex gap-2"><button type="button" onclick="restoreTrash('${esc(t.id)}')" class="bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-lg font-bold cursor-pointer">Geri Yükle</button><button type="button" onclick="delTrash('${esc(t.id)}')" class="bg-rose-500/20 text-rose-300 px-2.5 py-1 rounded-lg font-bold cursor-pointer">Kalıcı Sil</button></div></div>`).join('') : '<div class="text-xs text-slate-400 muted">Çöp kutusu boş.</div>';
+    }
+    function restoreTrash(id) {
+      const i = db.trash.findIndex(x=>x.id===id); if (i===-1) return;
+      const item = db.trash[i];
+      if (item.type==='project') db.projects.push(item.data);
+      else { const p = db.projects.find(x=>x.id===item.projectId); if (p) { if(!p.files) p.files=[]; p.files.push(item.data); } }
+      db.trash.splice(i,1); saveData(); renderAll(); toast('Geri yüklendi.');
+    }
+    function delTrash(id) { db.trash = db.trash.filter(x=>x.id!==id); saveData(); renderTrash(); }
+    function emptyTrash() { db.trash=[]; saveData(); renderTrash(); }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'da-studio-tam-yedek.json'; a.click();
+      toast('Yedek indirildi.');
+    }
+    async function importBackup(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.users) || !parsed.users.length) {
+          toast('Geçersiz yedek: kullanıcı listesi eksik veya bozuk.');
+          e.target.value = '';
+          return;
+        }
+        db = normalize(parsed);
+        if (saveData()) { renderAll(); toast('Yedek güvenli şekilde geri yüklendi.'); }
+      } catch {
+        toast('Geçersiz JSON dosyası.');
+      }
+      e.target.value = '';
+    }
+
+    init();
+  </script>
+</body>
+</html>
