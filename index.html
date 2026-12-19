@@ -166,10 +166,9 @@
         <div class="flex items-center gap-2.5">
           <div id="userAvatar" class="w-9 h-9 rounded-full bg-sky-500/25 accent-text font-bold flex items-center justify-center text-sm shrink-0">A</div>
           <div class="min-w-0">
-            <div id="userNameDisplay" class="text-xs font-bold truncate">Kullanıcı</div>
-            <div id="userRankBadge" class="text-[10px] font-semibold accent-text">Yönetici</div>
-          </div>
-        </div>
+        <button type="button" onclick="openChangePassModal()" class="w-full glass hover:bg-slate-700/40 text-xs font-semibold py-2 rounded-xl transition cursor-pointer">
+          Şifre Değiştir
+        </button>
         <button type="button" onclick="handleLogout()" class="w-full text-xs bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-semibold py-2 rounded-xl transition cursor-pointer">
           Oturumu Kapat
         </button>
@@ -191,6 +190,7 @@
           <button type="button" onclick="openWorkModal()" class="glass hover:bg-slate-700/40 text-xs font-semibold px-3 py-2.5 rounded-xl cursor-pointer">+ Çalışma</button>
           <button type="button" onclick="openEventModal()" class="glass hover:bg-slate-700/40 text-xs font-semibold px-3 py-2.5 rounded-xl cursor-pointer">+ Etkinlik</button>
           <button type="button" onclick="openClientModal()" class="glass hover:bg-slate-700/40 text-xs font-semibold px-3 py-2.5 rounded-xl cursor-pointer">+ Müşteri</button>
+          <button type="button" onclick="openChangePassModal()" class="glass hover:bg-slate-700/40 text-xs font-semibold px-3 py-2.5 rounded-xl cursor-pointer lg:hidden">Şifre</button>
           <button type="button" onclick="exportBackup()" class="glass hover:bg-slate-700/40 text-xs font-semibold px-3 py-2.5 rounded-xl cursor-pointer">↓ Yedek</button>
           <button type="button" onclick="document.getElementById('importFile').click()" class="glass hover:bg-slate-700/40 text-xs font-semibold px-3 py-2.5 rounded-xl cursor-pointer">↑ Yükle</button>
           <input id="importFile" type="file" accept=".json,application/json" onchange="importBackup(event)" class="hidden" />
@@ -542,6 +542,35 @@
     </div>
   </div>
 
+  <!-- Kendi Şifresini Değiştir Modal -->
+  <div id="changePassModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="glass w-full max-w-md rounded-2xl p-6 space-y-3.5">
+      <h3 class="text-lg font-bold">Şifremi Değiştir</h3>
+      <input id="cpOld" type="password" placeholder="Mevcut Şifre *" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm" />
+      <input id="cpNew" type="password" placeholder="Yeni Şifre (min. 6 karakter) *" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm" />
+      <input id="cpConfirm" type="password" placeholder="Yeni Şifre (Tekrar) *" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm" />
+      <p id="cpMsg" class="text-xs text-rose-400 min-h-[16px]"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('changePassModal')" class="glass px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Vazgeç</button>
+        <button type="button" onclick="saveOwnPassword()" class="accent-bg text-slate-950 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Güncelle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yönetici Şifre Sıfırla Modal -->
+  <div id="resetPassModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="glass w-full max-w-md rounded-2xl p-6 space-y-3.5">
+      <h3 class="text-lg font-bold">Kullanıcı Şifresini Sıfırla</h3>
+      <p id="rpTargetText" class="text-xs text-slate-400 muted"></p>
+      <input id="rpNew" type="password" placeholder="Yeni Geçici Şifre (min. 6 karakter) *" class="w-full rounded-xl bg-slate-900/70 border border-slate-700 px-3.5 py-2.5 text-sm" />
+      <p id="rpMsg" class="text-xs text-rose-400 min-h-[16px]"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('resetPassModal')" class="glass px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Vazgeç</button>
+        <button type="button" onclick="saveAdminResetPassword()" class="accent-bg text-slate-950 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DB_KEY = 'daStudioUnifiedV1';
     const DEFAULT_BG = 'radial-gradient(circle at 15% 15%, #1e293b 0%, #0b1220 55%, #020617 100%)';
@@ -549,6 +578,7 @@
     let db = null;
     let me = null;
     let activeProjectId = null;
+    let resetTargetUser = null;
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
 
@@ -1036,6 +1066,51 @@
       if (!isAdminUser() || username===me.username) { toast('Üye silme yetkisi yalnızca Yöneticidedir.'); return; }
       db.users = db.users.filter(x=>x.username!==username); addLog('Üye silindi', `@${username}`); saveData(); renderAll();
     }
+    function openChangePassModal() {
+      if (!me) return;
+      document.getElementById('cpOld').value = '';
+      document.getElementById('cpNew').value = '';
+      document.getElementById('cpConfirm').value = '';
+      document.getElementById('cpMsg').textContent = '';
+      openModal('changePassModal');
+    }
+    function saveOwnPassword() {
+      if (!me) return;
+      const oldP = document.getElementById('cpOld').value || '';
+      const newP = document.getElementById('cpNew').value || '';
+      const confP = document.getElementById('cpConfirm').value || '';
+      const msg = document.getElementById('cpMsg');
+      const user = db.users.find(x => x.username.toLowerCase() === me.username.toLowerCase());
+      if (!user || user.password !== oldP) { msg.textContent = 'Mevcut şifreniz hatalı.'; return; }
+      if (newP.length < 6) { msg.textContent = 'Yeni şifre en az 6 karakter olmalıdır.'; return; }
+      if (newP !== confP) { msg.textContent = 'Yeni şifreler eşleşmiyor.'; return; }
+      user.password = newP;
+      me = user;
+      addLog('Şifre güncellendi', `@${user.username}`);
+      if (saveData()) { closeModal('changePassModal'); toast('Şifreniz başarıyla güncellendi.'); }
+    }
+    function openResetPassModal(username) {
+      if (!isAdminUser()) { toast('Şifre sıfırlama yetkisi yalnızca Yöneticidedir.'); return; }
+      const u = db.users.find(x => x.username === username);
+      if (!u) return;
+      resetTargetUser = u.username;
+      document.getElementById('rpTargetText').textContent = `${u.name} (@${u.username}) için yeni geçici şifre belirleyin.`;
+      document.getElementById('rpNew').value = '';
+      document.getElementById('rpMsg').textContent = '';
+      openModal('resetPassModal');
+    }
+    function saveAdminResetPassword() {
+      if (!isAdminUser() || !resetTargetUser) return;
+      const newP = document.getElementById('rpNew').value || '';
+      const msg = document.getElementById('rpMsg');
+      if (newP.length < 6) { msg.textContent = 'Yeni şifre en az 6 karakter olmalıdır.'; return; }
+      const u = db.users.find(x => x.username === resetTargetUser);
+      if (!u) return;
+      u.password = newP;
+      if (me && me.username === u.username) me = u;
+      addLog('Şifre sıfırlandı', `@${u.username} (Yönetici tarafından)`);
+      if (saveData()) { closeModal('resetPassModal'); resetTargetUser = null; toast('Kullanıcının şifresi sıfırlandı.'); }
+    }
     function renderMembers() {
       const isAdmin = isAdminUser();
       if (!isAdmin) {
@@ -1044,7 +1119,7 @@
       }
       document.getElementById('membersTable').innerHTML = `<table class="w-full text-left text-xs"><thead><tr class="border-b border-slate-700/50 text-slate-400"><th class="py-2 px-3">Ad Soyad</th><th class="py-2 px-3">Kullanıcı Adı</th><th class="py-2 px-3">Kıdem</th><th class="py-2 px-3 text-right">İşlem</th></tr></thead><tbody>${db.users.map(u=>{
         const self = me && u.username===me.username;
-        return `<tr class="border-b border-slate-700/30"><td class="py-2.5 px-3 font-semibold">${esc(u.name)}</td><td class="py-2.5 px-3 font-mono text-slate-400">@${esc(u.username)}</td><td class="py-2.5 px-3">${isAdmin && !self ? `<select onchange="changeRank('${esc(u.username)}', this.value)" class="rounded-lg bg-slate-900/70 border border-slate-700 px-2 py-1 text-xs"><option value="junior" ${u.rank==='junior'?'selected':''}>Kıdemsiz</option><option value="senior" ${u.rank==='senior'?'selected':''}>Kıdemli</option><option value="admin" ${u.rank==='admin'?'selected':''}>Yönetici</option></select>` : `<span class="px-2 py-0.5 rounded-full bg-sky-500/20 accent-text font-bold">${rankLabel(u.rank)}</span>`}</td><td class="py-2.5 px-3 text-right">${isAdmin && !self ? `<button type="button" onclick="removeMember('${esc(u.username)}')" class="bg-rose-500/20 text-rose-300 px-2.5 py-1 rounded-lg font-bold cursor-pointer">Sil</button>` : `<span class="text-slate-500">${self?'Siz':'—'}</span>`}</td></tr>`;
+        return `<tr class="border-b border-slate-700/30"><td class="py-2.5 px-3 font-semibold">${esc(u.name)}</td><td class="py-2.5 px-3 font-mono text-slate-400">@${esc(u.username)}</td><td class="py-2.5 px-3">${isAdmin && !self ? `<select onchange="changeRank('${esc(u.username)}', this.value)" class="rounded-lg bg-slate-900/70 border border-slate-700 px-2 py-1 text-xs"><option value="junior" ${u.rank==='junior'?'selected':''}>Kıdemsiz</option><option value="senior" ${u.rank==='senior'?'selected':''}>Kıdemli</option><option value="admin" ${u.rank==='admin'?'selected':''}>Yönetici</option></select>` : `<span class="px-2 py-0.5 rounded-full bg-sky-500/20 accent-text font-bold">${rankLabel(u.rank)}</span>`}</td><td class="py-2.5 px-3 text-right whitespace-nowrap">${isAdmin ? `<button type="button" onclick="openResetPassModal('${esc(u.username)}')" class="bg-sky-500/20 text-sky-300 px-2.5 py-1 rounded-lg font-bold cursor-pointer mr-1.5">Şifre Sıfırla</button>` : ''}${isAdmin && !self ? `<button type="button" onclick="removeMember('${esc(u.username)}')" class="bg-rose-500/20 text-rose-300 px-2.5 py-1 rounded-lg font-bold cursor-pointer">Sil</button>` : `<span class="text-slate-500">${self?'Siz':'—'}</span>`}</td></tr>`;
       }).join('')}</tbody></table>`;
     }
 
